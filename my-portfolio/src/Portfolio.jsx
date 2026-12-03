@@ -11,7 +11,7 @@ const AREAS = {
   salesforce: { label: 'Salesforce', color: 'var(--accent)', tint: 'var(--sky-100)' },
   data: { label: 'Data & search', color: 'var(--green)', tint: 'var(--meadow-100)' },
 }
-const ICONS = { cloud: Cloud, plug: Plug, shield: Shield, gauge: Gauge, layers: Layers, search: Search }
+const ICONS = { cloud: Cloud, plug: Plug, shield: Shield, gauge: Gauge, layers: Layers, search: Search, sparkles: Sparkles }
 
 function Nav() {
   const [scrolled, setScrolled] = useState(false)
@@ -99,12 +99,28 @@ function ProjectCard({ p }) {
   )
 }
 
+// Projects come from Salesforce (GET /api/projects) when it is configured and has records
+// marked "Show on Website"; otherwise the static list in data.js stays on screen.
+function useProjects() {
+  const [items, setItems] = useState(projects)
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetch('/api/projects', { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (Array.isArray(d?.projects) && d.projects.length) setItems(d.projects) })
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [])
+  return items
+}
+
 function Work() {
+  const items = useProjects()
   return (
     <section className="block" id="work" aria-labelledby="work-h">
       <div className="wrap">
         <div className="head"><h2 id="work-h">Selected work</h2><p>Salesforce delivery, and AI built on top of it</p></div>
-        <ul className="grid">{projects.map((p) => <ProjectCard key={p.title} p={p} />)}</ul>
+        <ul className="grid">{items.map((p) => <ProjectCard key={p.id ?? p.title} p={p} />)}</ul>
       </div>
     </section>
   )
