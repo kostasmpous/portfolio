@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Structure
 
-This is a personal portfolio website. The active project lives in `my-portfolio/` — a React + Vite single-page app, deployed to GitHub Pages (https://kostasmpous.github.io/portfolio/) by `.github/workflows/deploy.yml` on every push to `main`. The look comes from the "Konstantinos Bous Design System" (Portfolio v5 layout).
+This is a personal portfolio website. The active project lives in `my-portfolio/` — a React + Vite single-page app. It is moving to Vercel (project Root Directory: `my-portfolio`), which builds the site and runs the serverless functions in `my-portfolio/api/`. Until the Vercel deployment is confirmed, GitHub Pages (https://kostasmpous.github.io/portfolio/) still deploys from `.github/workflows/deploy.yml` on every push to `main`. The look comes from the "Konstantinos Bous Design System" (Portfolio v5 layout).
 
 ## Commands
 
@@ -26,6 +26,8 @@ npm run lint      # Run ESLint
 - **Page**: `src/Portfolio.jsx` — all sections (nav, hero, work, experience, about, contact, footer)
 - **Content**: `src/data.js` — every piece of text, project, job and link; edit this to update the site
 - **Styles**: `src/index.css` (plain CSS, no Tailwind) + `src/styles/tokens-colors.css` (design-system colour tokens)
+- **API**: `api/*.js` — Vercel serverless functions (Node, Web `Request`/`Response` handlers like `export function GET()`), served at `/api/*`. `npm run dev` does not serve them; use `vercel dev` for that. Secrets (e.g. Salesforce credentials) go in Vercel environment variables, never in `src/`
+- **Vercel config**: `vercel.json` (Vite framework, long cache for hashed `/assets/*`)
 - `vite.config.js` uses `base: '/portfolio/'` when built in GitHub Actions (Pages) and `/` elsewhere (Vercel, local)
 
 **Key dependencies:** `lucide-react` (icons)
