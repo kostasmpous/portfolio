@@ -11,7 +11,7 @@ const AREAS = {
   salesforce: { label: 'Salesforce', color: 'var(--accent)', tint: 'var(--sky-100)' },
   data: { label: 'Data & search', color: 'var(--green)', tint: 'var(--meadow-100)' },
 }
-const ICONS = { cloud: Cloud, plug: Plug, shield: Shield, gauge: Gauge, layers: Layers, search: Search }
+const ICONS = { cloud: Cloud, plug: Plug, shield: Shield, gauge: Gauge, layers: Layers, search: Search, sparkles: Sparkles }
 
 function Nav() {
   const [scrolled, setScrolled] = useState(false)
@@ -99,12 +99,28 @@ function ProjectCard({ p }) {
   )
 }
 
+// Projects come from Salesforce (GET /api/projects) when it is configured and has records
+// marked "Show on Website"; otherwise the static list in data.js stays on screen.
+function useProjects() {
+  const [items, setItems] = useState(projects)
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetch('/api/projects', { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (Array.isArray(d?.projects) && d.projects.length) setItems(d.projects) })
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [])
+  return items
+}
+
 function Work() {
+  const items = useProjects()
   return (
     <section className="block" id="work" aria-labelledby="work-h">
       <div className="wrap">
         <div className="head"><h2 id="work-h">Selected work</h2><p>Salesforce delivery, and AI built on top of it</p></div>
-        <ul className="grid">{projects.map((p) => <ProjectCard key={p.title} p={p} />)}</ul>
+        <ul className="grid">{items.map((p) => <ProjectCard key={p.id ?? p.title} p={p} />)}</ul>
       </div>
     </section>
   )
@@ -159,6 +175,70 @@ function About() {
   )
 }
 
+function ContactForm() {
+  // idle | sending | sent | error
+  const [status, setStatus] = useState('idle')
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const form = e.currentTarget
+    setStatus('sending')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      })
+      if (!res.ok) throw new Error(String(res.status))
+      form.reset()
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  if (status === 'sent') {
+    return <p className="form-note" role="status">Thanks, your message is in. I&apos;ll get back to you soon.</p>
+  }
+
+  return (
+    <form className="contact-form" onSubmit={submit}>
+      <div className="field">
+        <label htmlFor="cf-name">Name</label>
+        <input id="cf-name" name="name" autoComplete="name" required maxLength={120} />
+      </div>
+      <div className="field">
+        <label htmlFor="cf-email">Email</label>
+        <input id="cf-email" name="email" type="email" autoComplete="email" required maxLength={80} />
+      </div>
+      <div className="field wide">
+        <label htmlFor="cf-company">Company <span>(optional)</span></label>
+        <input id="cf-company" name="company" autoComplete="organization" maxLength={255} />
+      </div>
+      <div className="field wide">
+        <label htmlFor="cf-message">Message</label>
+        <textarea id="cf-message" name="message" rows={5} required maxLength={5000} />
+      </div>
+      {/* Honeypot for bots: hidden from people and screen readers. */}
+      <div className="hp" aria-hidden="true">
+        <label htmlFor="cf-website">Website</label>
+        <input id="cf-website" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
+      <div className="wide form-actions">
+        <button type="submit" className="btn" disabled={status === 'sending'}>
+          {status === 'sending' ? 'Sending…' : 'Send message'}
+        </button>
+        {status === 'error' && (
+          <p className="form-note" role="alert">
+            That didn&apos;t go through. Please email me at{' '}
+            <a href={`mailto:${profile.email}`}>{profile.email}</a> instead.
+          </p>
+        )}
+      </div>
+    </form>
+  )
+}
+
 function Contact() {
   const [copied, setCopied] = useState(false)
   const copy = () => {
@@ -171,9 +251,10 @@ function Contact() {
       <div className="wrap">
         <div className="cta">
           <h2 id="contact-h">Need a Salesforce developer who can bring AI into your org?</h2>
-          <p>Email is the quickest way to reach me. I usually reply within a day.</p>
+          <p>Send a message below or email me directly. I usually reply within a day.</p>
+          <ContactForm />
           <div className="ctas">
-            <a href={`mailto:${profile.email}`} className="btn">{profile.email}</a>
+            <a href={`mailto:${profile.email}`} className="btn ghost">{profile.email}</a>
             <button type="button" className="btn ghost" onClick={copy} aria-live="polite">
               {copied ? 'Copied' : 'Copy email'}
             </button>

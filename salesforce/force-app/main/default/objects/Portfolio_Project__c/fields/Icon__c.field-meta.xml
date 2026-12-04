@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Icon__c</fullName>
+    <description>Icon shown on the card. Leave blank for the sparkles icon.</description>
+    <label>Icon</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>cloud</fullName><default>false</default><label>Cloud</label></value>
+            <value><fullName>plug</fullName><default>false</default><label>Plug (integration)</label></value>
+            <value><fullName>shield</fullName><default>false</default><label>Shield</label></value>
+            <value><fullName>gauge</fullName><default>false</default><label>Gauge</label></value>
+            <value><fullName>layers</fullName><default>false</default><label>Layers</label></value>
+            <value><fullName>search</fullName><default>false</default><label>Search</label></value>
+            <value><fullName>sparkles</fullName><default>false</default><label>Sparkles</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
