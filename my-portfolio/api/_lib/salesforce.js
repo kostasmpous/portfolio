@@ -13,7 +13,9 @@ export function isConfigured() {
 }
 
 async function getToken() {
-  const loginUrl = process.env.SF_LOGIN_URL.replace(/\/+$/, '')
+  // Accept the My Domain with or without a scheme or trailing slash.
+  const domain = process.env.SF_LOGIN_URL.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '')
+  const loginUrl = `https://${domain}`
   const res = await fetch(`${loginUrl}/services/oauth2/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
